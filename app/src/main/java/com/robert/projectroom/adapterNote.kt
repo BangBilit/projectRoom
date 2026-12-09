@@ -9,7 +9,7 @@ import com.robert.projectroom.databinding.RvItemBinding
 
 class adapterNote(private val listNote: MutableList<Note>) : RecyclerView.Adapter<adapterNote.ListViewHolder>() {
 
-    var onItemClickCallback: OnItemClickCallback? = null
+    private var onItemClickCallback: OnItemClickCallback? = null
 
     interface OnItemClickCallback {
         fun delData(note: Note)

@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.robert.projectroom.database.Note
 import com.robert.projectroom.database.NoteRoomDatabase
 import com.robert.projectroom.databinding.ActivityMainBinding
@@ -18,7 +19,8 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var DB: NoteRoomDatabase
     private lateinit var binding: ActivityMainBinding
-    var arNote: MutableList<Note> = mutableListOf()
+    private lateinit var adapterN: adapterNote
+    private var arNote: MutableList<Note> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +35,10 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        adapterN = adapterNote(arNote)
+        binding.rvNote.layoutManager = LinearLayoutManager(this)
+        binding.rvNote.adapter = adapterN
+
         binding.fabAdd.setOnClickListener {
             startActivity(Intent(this, TambahData::class.java))
         }
@@ -43,6 +49,7 @@ class MainActivity : AppCompatActivity() {
         CoroutineScope(context = Dispatchers.Main).async {
             arNote = DB.noteDao().selectAll()
             Log.d("data ROOM", arNote.toString())
+            adapterN.isiData(arNote)
         }
     }
 }
