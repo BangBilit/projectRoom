@@ -14,7 +14,6 @@ import com.robert.projectroom.databinding.ActivityMainBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
 
@@ -39,20 +38,6 @@ class MainActivity : AppCompatActivity() {
         adapterN = adapterNote(arNote)
         binding.rvNote.layoutManager = LinearLayoutManager(this)
         binding.rvNote.adapter = adapterN
-
-        adapterN.setOnItemClickCallback(object : adapterNote.OnItemClickCallback {
-            override fun delData(note: Note) {
-                CoroutineScope(context = Dispatchers.IO).async {
-                    DB.noteDao().delete(note)
-                    val note = DB.noteDao().selectAll()
-                    Log.d("data ROOM", note.toString())
-
-                    withContext(Dispatchers.Main) {
-                        adapterN.isiData(note)
-                    }
-                }
-            }
-        })
 
         binding.fabAdd.setOnClickListener {
             startActivity(Intent(this, TambahData::class.java))
