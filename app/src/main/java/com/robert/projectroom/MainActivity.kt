@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doOnTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.robert.projectroom.database.Note
 import com.robert.projectroom.database.NoteRoomDatabase
@@ -14,6 +15,7 @@ import com.robert.projectroom.databinding.ActivityMainBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
 
@@ -38,6 +40,33 @@ class MainActivity : AppCompatActivity() {
         adapterN = adapterNote(arNote)
         binding.rvNote.layoutManager = LinearLayoutManager(this)
         binding.rvNote.adapter = adapterN
+
+        adapterN.setOnItemClickCallback(object : adapterNote.OnItemClickCallback {
+            override fun delData(note: Note) {
+                CoroutineScope(context = Dispatchers.IO).async {
+                    DB.noteDao().delete(note)
+                    val note = DB.noteDao().selectAll()
+                    Log.d("data ROOM", note.toString())
+
+                    withContext(Dispatchers.Main) {
+                        adapterN.isiData(note)
+                    }
+                }
+            }
+        })
+
+        binding.etSearch.doOnTextChanged { text, start, before, count ->
+            val filter = text?.toString().orEmpty().trim()
+            val hasilFilter = if (filter.isEmpty()) {
+                arNote
+            } else {
+                arNote.filter { item ->
+                    item.judul.orEmpty().contains(other = filter, ignoreCase = true) ||
+                    item.deskripsi.orEmpty().contains(other = filter, ignoreCase = true)
+                }
+            }
+            adapterN.isiData(hasilFilter)
+        }
 
         binding.fabAdd.setOnClickListener {
             startActivity(Intent(this, TambahData::class.java))
